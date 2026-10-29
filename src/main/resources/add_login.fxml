@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" prefWidth="480" prefHeight="650"
+            stylesheets="@styles.css"
+            styleClass="dialog-scroll"
+            xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.passwordmanager.AddLoginController">
+
+    <VBox spacing="14" styleClass="form-container">
+        <padding>
+            <Insets top="20" right="24" bottom="24" left="24"/>
+        </padding>
+
+        <Label fx:id="formTitleLabel" text="Add Login Credential" styleClass="form-header"/>
+        <Label text="Store credentials for website, email, or application." styleClass="form-subtitle"/>
+
+        <VBox spacing="6">
+            <Label text="Item Name *" styleClass="form-label"/>
+            <TextField fx:id="nameField" promptText="e.g. Google, GitHub, Netflix" styleClass="dark-input"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Username or Email" styleClass="form-label"/>
+            <TextField fx:id="usernameField" promptText="user@example.com" styleClass="dark-input"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label text="Password" styleClass="form-label"/>
+                <Pane HBox.hgrow="ALWAYS"/>
+                <Button text="🎲 Generator" onAction="#toggleGenerator" styleClass="btn-secondary-sm"/>
+            </HBox>
+            <HBox spacing="6" alignment="CENTER_LEFT">
+                <StackPane HBox.hgrow="ALWAYS">
+                    <PasswordField fx:id="passwordField" promptText="Enter master password" styleClass="dark-input"/>
+                    <TextField fx:id="plainPasswordField" promptText="Enter master password" styleClass="dark-input" visible="false" managed="false"/>
+                </StackPane>
+                <Button fx:id="togglePasswordBtn" text="👁️" onAction="#togglePasswordVisibility" styleClass="btn-icon"/>
+                <Button text="📋" onAction="#copyPassword" styleClass="btn-icon"/>
+            </HBox>
+
+            <!-- Live Strength Indicator -->
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <ProgressBar fx:id="strengthBar" progress="0.0" prefWidth="180" styleClass="strength-bar"/>
+                <Label fx:id="strengthLabel" text="Empty" styleClass="strength-text"/>
+            </HBox>
+        </VBox>
+
+        <!-- Generator Section (Expandable) -->
+        <VBox fx:id="generatorBox" spacing="10" styleClass="generator-box">
+            <Label text="Password Generator" styleClass="generator-title"/>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Label text="Length:" styleClass="form-label-sm"/>
+                <Slider fx:id="lengthSlider" min="6" max="32" value="16" blockIncrement="1" HBox.hgrow="ALWAYS"/>
+                <Label fx:id="lengthLabel" text="16" styleClass="badge-blue"/>
+            </HBox>
+            <HBox spacing="12">
+                <CheckBox fx:id="upperCheck" text="A-Z" selected="true" styleClass="checkbox-dark"/>
+                <CheckBox fx:id="lowerCheck" text="a-z" selected="true" styleClass="checkbox-dark"/>
+                <CheckBox fx:id="numbersCheck" text="0-9" selected="true" styleClass="checkbox-dark"/>
+                <CheckBox fx:id="symbolsCheck" text="!@#$" selected="true" styleClass="checkbox-dark"/>
+            </HBox>
+            <Button text="⚡ Generate New Password" onAction="#generatePassword" styleClass="btn-accent-sm"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Website URL" styleClass="form-label"/>
+            <TextField fx:id="urlField" promptText="https://example.com" styleClass="dark-input"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="TOTP / Two-Factor Secret (Optional)" styleClass="form-label"/>
+            <TextField fx:id="totpField" promptText="Secret key or seed" styleClass="dark-input"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Notes" styleClass="form-label"/>
+            <TextArea fx:id="notesField" promptText="Security questions, backup codes, notes..." prefRowCount="3" wrapText="true" styleClass="dark-textarea"/>
+        </VBox>
+
+        <CheckBox fx:id="favoriteCheck" text="⭐ Mark as Favorite" styleClass="checkbox-dark"/>
+
+        <HBox alignment="CENTER_RIGHT" spacing="12">
+            <padding><Insets top="10"/></padding>
+            <Button fx:id="cancelButton" text="Cancel" onAction="#handleCancel" styleClass="btn-secondary"/>
+            <Button fx:id="saveButton" text="Save Credential" onAction="#handleSave" styleClass="btn-primary"/>
+        </HBox>
+    </VBox>
+</ScrollPane>

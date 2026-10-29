@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.passwordmanager.SignupController"
+      stylesheets="@styles.css"
+      styleClass="auth-window"
+      alignment="CENTER"
+      spacing="16">
+
+    <padding>
+        <Insets top="32" right="36" bottom="32" left="36"/>
+    </padding>
+
+    <!-- Header Logo & Title -->
+    <VBox alignment="CENTER" spacing="6">
+        <Label text="✨" styleClass="auth-logo-icon"/>
+        <Label text="Create New Vault" styleClass="auth-brand-title"/>
+        <Label text="Set up your master credentials to encrypt your vault." styleClass="auth-subtitle"/>
+    </VBox>
+
+    <Separator styleClass="sidebar-separator" prefWidth="300"/>
+
+    <!-- Form Inputs -->
+    <VBox spacing="14" prefWidth="340">
+        <VBox spacing="6">
+            <Label text="Master Username *" styleClass="form-label"/>
+            <TextField fx:id="usernameField" promptText="Choose a username" styleClass="dark-input"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Master Password *" styleClass="form-label"/>
+            <PasswordField fx:id="passwordField" promptText="Create a strong master password" styleClass="dark-input"/>
+            <Label text="Your master password encrypts your entire vault with AES-256." styleClass="field-hint"/>
+        </VBox>
+
+        <Button fx:id="signupButton" text="Create Vault Account" onAction="#handleSignup"
+                styleClass="btn-primary" maxWidth="Infinity"/>
+        <Button text="Cancel" onAction="#cancelSignup" styleClass="btn-secondary" maxWidth="Infinity"/>
+    </VBox>
+
+</VBox>

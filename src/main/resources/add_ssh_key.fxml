@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" prefWidth="500" prefHeight="650"
+            stylesheets="@styles.css"
+            styleClass="dialog-scroll"
+            xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.passwordmanager.AddSSHKeyController">
+
+    <VBox spacing="14" styleClass="form-container">
+        <padding>
+            <Insets top="20" right="24" bottom="24" left="24"/>
+        </padding>
+
+        <Label fx:id="formTitleLabel" text="Add SSH Key" styleClass="form-header"/>
+        <Label text="Store server credentials, private keys, and public keys securely." styleClass="form-subtitle"/>
+
+        <VBox spacing="6">
+            <Label text="Key Name *" styleClass="form-label"/>
+            <TextField fx:id="nameField" promptText="e.g. GitHub Deploy Key, Production EC2" styleClass="dark-input"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Host / Server IP" styleClass="form-label"/>
+            <TextField fx:id="hostField" promptText="e.g. github.com, 192.168.1.100" styleClass="dark-input"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Private Key (Encrypted)" styleClass="form-label"/>
+            <TextArea fx:id="privateKeyArea" promptText="-----BEGIN OPENSSH PRIVATE KEY-----..." prefRowCount="5" wrapText="true" styleClass="dark-textarea, code-font"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Public Key" styleClass="form-label"/>
+            <TextArea fx:id="publicKeyArea" promptText="ssh-ed25519 AAAA..." prefRowCount="3" wrapText="true" styleClass="dark-textarea, code-font"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Notes" styleClass="form-label"/>
+            <TextArea fx:id="notesField" promptText="Passphrase hint, authorized_keys instructions..." prefRowCount="2" wrapText="true" styleClass="dark-textarea"/>
+        </VBox>
+
+        <CheckBox fx:id="favoriteCheck" text="⭐ Mark as Favorite" styleClass="checkbox-dark"/>
+
+        <HBox alignment="CENTER_RIGHT" spacing="12">
+            <padding><Insets top="10"/></padding>
+            <Button fx:id="cancelButton" text="Cancel" onAction="#handleCancel" styleClass="btn-secondary"/>
+            <Button fx:id="saveButton" text="Save SSH Key" onAction="#handleSave" styleClass="btn-primary"/>
+        </HBox>
+    </VBox>
+</ScrollPane>

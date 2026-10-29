@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" prefWidth="520" prefHeight="650"
+            stylesheets="@styles.css"
+            styleClass="dialog-scroll"
+            xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.passwordmanager.AddIdentityController">
+
+    <VBox spacing="14" styleClass="form-container">
+        <padding>
+            <Insets top="20" right="24" bottom="24" left="24"/>
+        </padding>
+
+        <Label fx:id="formTitleLabel" text="Add Identity Profile" styleClass="form-header"/>
+        <Label text="Store personal details, identification numbers, and contact info." styleClass="form-subtitle"/>
+
+        <VBox spacing="6">
+            <Label text="Profile Name *" styleClass="form-label"/>
+            <TextField fx:id="nameField" promptText="e.g. Personal ID, Work Profile" styleClass="dark-input"/>
+        </VBox>
+
+        <HBox spacing="12">
+            <VBox spacing="6" prefWidth="80">
+                <Label text="Title" styleClass="form-label"/>
+                <TextField fx:id="titleField" promptText="Mr/Ms" styleClass="dark-input"/>
+            </VBox>
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="First Name" styleClass="form-label"/>
+                <TextField fx:id="firstNameField" promptText="First name" styleClass="dark-input"/>
+            </VBox>
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="Middle Name" styleClass="form-label"/>
+                <TextField fx:id="middleNameField" promptText="Middle" styleClass="dark-input"/>
+            </VBox>
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="Last Name" styleClass="form-label"/>
+                <TextField fx:id="lastNameField" promptText="Last name" styleClass="dark-input"/>
+            </VBox>
+        </HBox>
+
+        <HBox spacing="12">
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="Username" styleClass="form-label"/>
+                <TextField fx:id="usernameField" promptText="Username" styleClass="dark-input"/>
+            </VBox>
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="Company" styleClass="form-label"/>
+                <TextField fx:id="companyField" promptText="Organization" styleClass="dark-input"/>
+            </VBox>
+        </HBox>
+
+        <HBox spacing="12">
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="SSN / National ID" styleClass="form-label"/>
+                <TextField fx:id="ssnField" promptText="SSN or Aadhaar" styleClass="dark-input"/>
+            </VBox>
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="Passport Number" styleClass="form-label"/>
+                <TextField fx:id="passportNumberField" promptText="Passport" styleClass="dark-input"/>
+            </VBox>
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="License Number" styleClass="form-label"/>
+                <TextField fx:id="licenseNumberField" promptText="Driver License" styleClass="dark-input"/>
+            </VBox>
+        </HBox>
+
+        <HBox spacing="12">
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="Email" styleClass="form-label"/>
+                <TextField fx:id="emailField" promptText="email@example.com" styleClass="dark-input"/>
+            </VBox>
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="Phone" styleClass="form-label"/>
+                <TextField fx:id="phoneField" promptText="+1 234 567 890" styleClass="dark-input"/>
+            </VBox>
+        </HBox>
+
+        <VBox spacing="6">
+            <Label text="Address Line 1" styleClass="form-label"/>
+            <TextField fx:id="address1Field" promptText="Street address" styleClass="dark-input"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Address Line 2" styleClass="form-label"/>
+            <TextField fx:id="address2Field" promptText="Apt, Suite, Unit" styleClass="dark-input"/>
+        </VBox>
+
+        <HBox spacing="12">
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="City" styleClass="form-label"/>
+                <TextField fx:id="cityField" promptText="City" styleClass="dark-input"/>
+            </VBox>
+            <VBox spacing="6" prefWidth="120">
+                <Label text="State / Province" styleClass="form-label"/>
+                <TextField fx:id="stateField" promptText="State" styleClass="dark-input"/>
+            </VBox>
+            <VBox spacing="6" prefWidth="100">
+                <Label text="Postal Code" styleClass="form-label"/>
+                <TextField fx:id="postalCodeField" promptText="ZIP code" styleClass="dark-input"/>
+            </VBox>
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="Country" styleClass="form-label"/>
+                <TextField fx:id="countryField" promptText="Country" styleClass="dark-input"/>
+            </VBox>
+        </HBox>
+
+        <VBox spacing="6">
+            <Label text="Notes" styleClass="form-label"/>
+            <TextArea fx:id="notesField" promptText="Additional identity notes..." prefRowCount="3" wrapText="true" styleClass="dark-textarea"/>
+        </VBox>
+
+        <CheckBox fx:id="favoriteCheck" text="⭐ Mark as Favorite" styleClass="checkbox-dark"/>
+
+        <HBox alignment="CENTER_RIGHT" spacing="12">
+            <padding><Insets top="10"/></padding>
+            <Button fx:id="cancelButton" text="Cancel" onAction="#handleCancel" styleClass="btn-secondary"/>
+            <Button fx:id="saveButton" text="Save Identity" onAction="#handleSave" styleClass="btn-primary"/>
+        </HBox>
+    </VBox>
+</ScrollPane>

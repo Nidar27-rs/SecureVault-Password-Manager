@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" prefWidth="480" prefHeight="550"
+            stylesheets="@styles.css"
+            styleClass="dialog-scroll"
+            xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.passwordmanager.AddNoteController">
+
+    <VBox spacing="14" styleClass="form-container">
+        <padding>
+            <Insets top="20" right="24" bottom="24" left="24"/>
+        </padding>
+
+        <Label fx:id="formTitleLabel" text="Add Secure Note" styleClass="form-header"/>
+        <Label text="Store encrypted text, confidential memos, or sensitive recovery codes." styleClass="form-subtitle"/>
+
+        <VBox spacing="6">
+            <Label text="Note Title *" styleClass="form-label"/>
+            <TextField fx:id="nameField" promptText="e.g. WiFi Passwords, Bank PINs, Safe Combo" styleClass="dark-input"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Secret Note Content *" styleClass="form-label"/>
+            <TextArea fx:id="noteTextField" promptText="Type or paste your sensitive note here (encrypted with AES)..." prefRowCount="8" wrapText="true" styleClass="dark-textarea"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Additional Notes / Tags" styleClass="form-label"/>
+            <TextArea fx:id="notesField" promptText="Optional description or tags..." prefRowCount="2" wrapText="true" styleClass="dark-textarea"/>
+        </VBox>
+
+        <CheckBox fx:id="favoriteCheck" text="⭐ Mark as Favorite" styleClass="checkbox-dark"/>
+
+        <HBox alignment="CENTER_RIGHT" spacing="12">
+            <padding><Insets top="10"/></padding>
+            <Button fx:id="cancelButton" text="Cancel" onAction="#handleCancel" styleClass="btn-secondary"/>
+            <Button fx:id="saveButton" text="Save Note" onAction="#handleSave" styleClass="btn-primary"/>
+        </HBox>
+    </VBox>
+</ScrollPane>

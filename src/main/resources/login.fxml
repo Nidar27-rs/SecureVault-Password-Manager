@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.passwordmanager.LoginController"
+      stylesheets="@styles.css"
+      styleClass="auth-window"
+      alignment="CENTER"
+      spacing="16">
+
+    <padding>
+        <Insets top="32" right="36" bottom="32" left="36"/>
+    </padding>
+
+    <!-- Header Logo & Title -->
+    <VBox alignment="CENTER" spacing="6">
+        <Label text="🛡️" styleClass="auth-logo-icon"/>
+        <Label text="SecureVault" styleClass="auth-brand-title"/>
+        <Label text="Military-Grade Password &amp; Vault Manager" styleClass="auth-subtitle"/>
+    </VBox>
+
+    <Separator styleClass="sidebar-separator" prefWidth="300"/>
+
+    <!-- Form Inputs -->
+    <VBox spacing="12" prefWidth="340">
+        <VBox spacing="6">
+            <Label text="Master Username" styleClass="form-label"/>
+            <TextField fx:id="usernameField" promptText="Enter your username" styleClass="dark-input"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Master Password" styleClass="form-label"/>
+            <PasswordField fx:id="passwordField" promptText="Enter your master password" styleClass="dark-input"/>
+        </VBox>
+
+        <Button fx:id="loginButton" text="Unlock Vault" onAction="#loginWithPassword"
+                styleClass="btn-primary" maxWidth="Infinity"/>
+    </VBox>
+
+    <!-- Biometric Demo Options -->
+    <VBox spacing="8" prefWidth="340">
+        <Label text="OR UNLOCK WITH BIOMETRICS" styleClass="auth-divider-label" alignment="CENTER" maxWidth="Infinity"/>
+        <HBox spacing="10">
+            <Button text="👤 Face ID (Demo)" onAction="#loginWithFace" styleClass="btn-secondary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+            <Button text="👆 Fingerprint (Demo)" onAction="#loginWithFingerprint" styleClass="btn-secondary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        </HBox>
+    </VBox>
+
+    <Separator styleClass="sidebar-separator" prefWidth="300"/>
+
+    <!-- Signup Link -->
+    <HBox alignment="CENTER" spacing="6">
+        <Label text="Don't have a vault yet?" styleClass="auth-footer-text"/>
+        <Button text="Create Account" onAction="#goToSignup" styleClass="btn-link"/>
+    </HBox>
+
+</VBox>

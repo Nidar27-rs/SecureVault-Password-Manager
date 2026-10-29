@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.passwordmanager.DashboardController"
+            stylesheets="@styles.css"
+            styleClass="main-window">
+
+    <!-- TOP BAR -->
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="16" styleClass="top-bar">
+            <padding>
+                <Insets top="12" right="24" bottom="12" left="24"/>
+            </padding>
+
+            <VBox spacing="2">
+                <Label text="SecureVault" styleClass="brand-logo"/>
+                <Label fx:id="welcomeLabel" text="Welcome back" styleClass="welcome-text"/>
+            </VBox>
+
+            <Pane HBox.hgrow="ALWAYS"/>
+
+            <!-- Global Search -->
+            <HBox alignment="CENTER_LEFT" styleClass="search-box">
+                <Label text="🔍" styleClass="search-icon"/>
+                <TextField fx:id="searchField" promptText="Search items by name, username, notes..." styleClass="search-input" prefWidth="280"/>
+            </HBox>
+
+            <!-- Add New Dropdown -->
+            <MenuButton text="+ New Item" styleClass="btn-add-new">
+                <items>
+                    <MenuItem text="🔑  Login Credential" onAction="#handleAddLogin"/>
+                    <MenuItem text="💳  Payment Card" onAction="#handleAddCard"/>
+                    <MenuItem text="👤  Identity Profile" onAction="#handleAddIdentity"/>
+                    <MenuItem text="📝  Secure Note" onAction="#handleAddNote"/>
+                    <MenuItem text="🗝️  SSH Key" onAction="#handleAddSSH"/>
+                </items>
+            </MenuButton>
+
+            <!-- User Badge -->
+            <HBox alignment="CENTER" spacing="8" styleClass="user-badge">
+                <Label text="👤" style="-fx-font-size: 14px;"/>
+                <Label fx:id="userBadgeLabel" text="User" styleClass="user-badge-name"/>
+            </HBox>
+
+            <!-- Lock Application Button -->
+            <Button text="🔒 Lock" onAction="#handleLogout" styleClass="btn-lock"/>
+        </HBox>
+    </top>
+
+    <!-- LEFT SIDEBAR -->
+    <left>
+        <VBox spacing="6" styleClass="sidebar" prefWidth="230">
+            <padding>
+                <Insets top="16" right="12" bottom="16" left="12"/>
+            </padding>
+
+            <Label text="VAULT CATEGORIES" styleClass="sidebar-section-title"/>
+
+            <Button fx:id="navDashboard" text="🏠  Dashboard" onAction="#showDashboardView" styleClass="nav-button, nav-button-active" maxWidth="Infinity"/>
+            <Button fx:id="navAll" text="📂  All Items" onAction="#showAllItemsView" styleClass="nav-button" maxWidth="Infinity"/>
+            <Button fx:id="navLogins" text="🔑  Logins" onAction="#showLoginsView" styleClass="nav-button" maxWidth="Infinity"/>
+            <Button fx:id="navCards" text="💳  Payment Cards" onAction="#showCardsView" styleClass="nav-button" maxWidth="Infinity"/>
+            <Button fx:id="navIdentities" text="👤  Identities" onAction="#showIdentitiesView" styleClass="nav-button" maxWidth="Infinity"/>
+            <Button fx:id="navNotes" text="📝  Secure Notes" onAction="#showNotesView" styleClass="nav-button" maxWidth="Infinity"/>
+            <Button fx:id="navSSH" text="🗝️  SSH Keys" onAction="#showSSHKeysView" styleClass="nav-button" maxWidth="Infinity"/>
+            <Button fx:id="navFavorites" text="⭐  Favorites" onAction="#showFavoritesView" styleClass="nav-button" maxWidth="Infinity"/>
+
+            <Separator styleClass="sidebar-separator"/>
+
+            <Label text="SECURITY &amp; SYSTEM" styleClass="sidebar-section-title"/>
+            <Button fx:id="navSecurity" text="🛡️  Security Center" onAction="#showSecurityCenterView" styleClass="nav-button" maxWidth="Infinity"/>
+            <Button fx:id="navSettings" text="⚙️  Settings" onAction="#showSettingsView" styleClass="nav-button" maxWidth="Infinity"/>
+
+            <Pane VBox.vgrow="ALWAYS"/>
+
+            <Separator styleClass="sidebar-separator"/>
+            <Button fx:id="navLogout" text="🚪  Log Out" onAction="#handleLogout" styleClass="nav-button, nav-logout-button" maxWidth="Infinity"/>
+        </VBox>
+    </left>
+
+    <!-- CENTER CONTENT -->
+    <center>
+        <ScrollPane fitToWidth="true" fitToHeight="true" styleClass="center-scroll">
+            <VBox fx:id="mainContentArea" spacing="20" styleClass="content-pane">
+                <padding>
+                    <Insets top="20" right="24" bottom="24" left="24"/>
+                </padding>
+
+                <!-- Dynamic View Title -->
+                <VBox spacing="4">
+                    <Label fx:id="currentViewTitle" text="Dashboard Overview" styleClass="view-title"/>
+                    <Label fx:id="currentViewSubtitle" text="Overview of your secure vault credentials and activity" styleClass="view-subtitle"/>
+                </VBox>
+
+                <!-- SUMMARY STATS CARDS -->
+                <VBox fx:id="summaryCardsContainer" spacing="12">
+                    <HBox spacing="16">
+                        <!-- Stat 1: Total -->
+                        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" spacing="6">
+                            <HBox alignment="CENTER_LEFT">
+                                <Label text="Total Items" styleClass="stat-label"/>
+                                <Pane HBox.hgrow="ALWAYS"/>
+                                <Label text="📁" styleClass="stat-icon"/>
+                            </HBox>
+                            <Label fx:id="statTotalItems" text="0" styleClass="stat-number"/>
+                            <Label text="Encrypted items stored" styleClass="stat-subtext"/>
+                        </VBox>
+
+                        <!-- Stat 2: Logins -->
+                        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" spacing="6">
+                            <HBox alignment="CENTER_LEFT">
+                                <Label text="Login Credentials" styleClass="stat-label"/>
+                                <Pane HBox.hgrow="ALWAYS"/>
+                                <Label text="🔑" styleClass="stat-icon"/>
+                            </HBox>
+                            <Label fx:id="statLogins" text="0" styleClass="stat-number"/>
+                            <Label text="Accounts &amp; passwords" styleClass="stat-subtext"/>
+                        </VBox>
+
+                        <!-- Stat 3: Favorites -->
+                        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" spacing="6">
+                            <HBox alignment="CENTER_LEFT">
+                                <Label text="Favorite Items" styleClass="stat-label"/>
+                                <Pane HBox.hgrow="ALWAYS"/>
+                                <Label text="⭐" styleClass="stat-icon"/>
+                            </HBox>
+                            <Label fx:id="statFavorites" text="0" styleClass="stat-number"/>
+                            <Label text="Starred for quick access" styleClass="stat-subtext"/>
+                        </VBox>
+
+                        <!-- Stat 4: Security Health -->
+                        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" spacing="6">
+                            <HBox alignment="CENTER_LEFT">
+                                <Label text="Security Health" styleClass="stat-label"/>
+                                <Pane HBox.hgrow="ALWAYS"/>
+                                <Label text="🛡️" styleClass="stat-icon"/>
+                            </HBox>
+                            <Label fx:id="statSecurityScore" text="100%" styleClass="stat-number, stat-green"/>
+                            <Label text="Based on password strength" styleClass="stat-subtext"/>
+                        </VBox>
+                    </HBox>
+                </VBox>
+
+                <!-- TABLE CONTAINER -->
+                <VBox fx:id="tableContainer" spacing="12" VBox.vgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT">
+                        <Label text="Saved Vault Items" styleClass="section-heading"/>
+                        <Pane HBox.hgrow="ALWAYS"/>
+                    </HBox>
+
+                    <TableView fx:id="vaultTable" VBox.vgrow="ALWAYS" minHeight="300" styleClass="custom-table">
+                        <columns>
+                            <TableColumn fx:id="colFavorite" text="★" prefWidth="45" style="-fx-alignment: CENTER;"/>
+                            <TableColumn fx:id="colType" text="Category" prefWidth="130"/>
+                            <TableColumn fx:id="colName" text="Item Name" prefWidth="220"/>
+                            <TableColumn fx:id="colDetail" text="Identifier / Detail" prefWidth="240"/>
+                            <TableColumn fx:id="colDate" text="Last Modified" prefWidth="160"/>
+                            <TableColumn fx:id="colActions" text="Actions" prefWidth="160" style="-fx-alignment: CENTER;"/>
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                    </TableView>
+
+                    <!-- EMPTY STATE -->
+                    <VBox fx:id="emptyStateContainer" alignment="CENTER" spacing="14" styleClass="empty-state-box" visible="false" managed="false">
+                        <Label text="🛡️" styleClass="empty-icon"/>
+                        <Label text="No Vault Items Yet" styleClass="empty-title"/>
+                        <Label text="Protect and organize your logins, payment cards, secure notes, and keys." styleClass="empty-desc"/>
+                        <Button text="+ Add Your First Item" onAction="#handleAddLogin" styleClass="btn-primary"/>
+                    </VBox>
+                </VBox>
+
+                <!-- SECURITY CENTER VIEW -->
+                <VBox fx:id="securityCenterView" spacing="20" visible="false" managed="false">
+                    <HBox spacing="16">
+                        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+                            <Label text="Overall Security Score" styleClass="stat-label"/>
+                            <Label fx:id="secOverallScore" text="100%" styleClass="stat-number"/>
+                        </VBox>
+                        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+                            <Label text="Logins Analyzed" styleClass="stat-label"/>
+                            <Label fx:id="secLoginsAnalyzed" text="0" styleClass="stat-number"/>
+                        </VBox>
+                        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+                            <Label text="Weak Passwords" styleClass="stat-label"/>
+                            <Label fx:id="secWeakCount" text="0" styleClass="stat-number, stat-red"/>
+                        </VBox>
+                        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+                            <Label text="Reused Passwords" styleClass="stat-label"/>
+                            <Label fx:id="secReusedCount" text="0" styleClass="stat-number, stat-amber"/>
+                        </VBox>
+                        <VBox styleClass="stat-card" HBox.hgrow="ALWAYS">
+                            <Label text="Strong Passwords" styleClass="stat-label"/>
+                            <Label fx:id="secStrongCount" text="0" styleClass="stat-number, stat-green"/>
+                        </VBox>
+                    </HBox>
+
+                    <!-- Items Needing Attention -->
+                    <VBox spacing="8" styleClass="card-panel">
+                        <Label text="Passwords Needing Attention" styleClass="section-heading"/>
+                        <Label text="The following credentials have weak or easily guessable passwords." styleClass="form-subtitle"/>
+                        <TableView fx:id="secWeakTable" prefHeight="180" styleClass="custom-table">
+                            <columns>
+                                <TableColumn fx:id="secColName" text="Account / Website" prefWidth="200"/>
+                                <TableColumn fx:id="secColUsername" text="Username" prefWidth="200"/>
+                                <TableColumn fx:id="secColStrength" text="Strength Rating" prefWidth="180"/>
+                                <TableColumn fx:id="secColAction" text="Action" prefWidth="180" style="-fx-alignment: CENTER;"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+
+                    <!-- Security Center Password Generator -->
+                    <VBox spacing="12" styleClass="card-panel">
+                        <Label text="Strong Password Generator" styleClass="section-heading"/>
+                        <HBox spacing="14" alignment="CENTER_LEFT">
+                            <Label text="Length:" styleClass="form-label"/>
+                            <Slider fx:id="secGenLengthSlider" min="8" max="36" value="16" blockIncrement="1" prefWidth="250"/>
+                            <Label fx:id="secGenLengthLabel" text="16" styleClass="badge-blue"/>
+                            <CheckBox fx:id="secGenUpper" text="Uppercase (A-Z)" selected="true" styleClass="checkbox-dark"/>
+                            <CheckBox fx:id="secGenLower" text="Lowercase (a-z)" selected="true" styleClass="checkbox-dark"/>
+                            <CheckBox fx:id="secGenDigits" text="Digits (0-9)" selected="true" styleClass="checkbox-dark"/>
+                            <CheckBox fx:id="secGenSymbols" text="Symbols (!@#$)" selected="true" styleClass="checkbox-dark"/>
+                        </HBox>
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <TextField fx:id="secGenResultField" promptText="Click generate to create a secure password" editable="false" HBox.hgrow="ALWAYS" styleClass="dark-input, code-font"/>
+                            <Button text="⚡ Generate" onAction="#generateSecurityPassword" styleClass="btn-accent"/>
+                            <Button text="📋 Copy" onAction="#copySecurityPassword" styleClass="btn-secondary"/>
+                        </HBox>
+                    </VBox>
+                </VBox>
+
+                <!-- SETTINGS VIEW -->
+                <VBox fx:id="settingsView" spacing="16" visible="false" managed="false">
+                    <VBox spacing="14" styleClass="card-panel">
+                        <Label text="Account &amp; Session" styleClass="section-heading"/>
+                        <HBox spacing="20">
+                            <VBox spacing="4">
+                                <Label text="Active User" styleClass="stat-label"/>
+                                <Label fx:id="settingsUsername" text="User" styleClass="text-highlight"/>
+                            </VBox>
+                            <VBox spacing="4">
+                                <Label text="User ID" styleClass="stat-label"/>
+                                <Label fx:id="settingsUserId" text="1" styleClass="text-highlight"/>
+                            </VBox>
+                            <VBox spacing="4">
+                                <Label text="Storage Status" styleClass="stat-label"/>
+                                <Label text="Encrypted Local SQLite" styleClass="stat-green"/>
+                            </VBox>
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="14" styleClass="card-panel">
+                        <Label text="Cryptographic Security Standards" styleClass="section-heading"/>
+                        <VBox spacing="8">
+                            <Label text="• Master Password Hashing: BCrypt (12 rounds) with individual salt" styleClass="info-bullet"/>
+                            <Label text="• Vault Encryption: AES-256 (GCM Mode with 12-byte initialization vector)" styleClass="info-bullet"/>
+                            <Label text="• Key Derivation: PBKDF2 with HMAC-SHA256 (100,000 iterations)" styleClass="info-bullet"/>
+                            <Label text="• Database: SQLite 3 with Foreign Key Cascading and WAL mode" styleClass="info-bullet"/>
+                            <Label text="• PRNG: java.security.SecureRandom for all token and key generation" styleClass="info-bullet"/>
+                        </VBox>
+                    </VBox>
+
+                    <VBox spacing="14" styleClass="card-panel">
+                        <Label text="College Demonstration Details" styleClass="section-heading"/>
+                        <Label text="Project: SecureVault - Desktop Password Manager Application" styleClass="form-subtitle"/>
+                        <Label text="Stack: Java 17, JavaFX 17, SQLite JDBC, BouncyCastle, BCrypt" styleClass="info-bullet"/>
+                        <Label text="Architecture: MVC with Service and Data Access Object separation" styleClass="info-bullet"/>
+                    </VBox>
+                </VBox>
+
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

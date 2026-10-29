@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" prefWidth="480" prefHeight="620"
+            stylesheets="@styles.css"
+            styleClass="dialog-scroll"
+            xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.passwordmanager.AddCardController">
+
+    <VBox spacing="14" styleClass="form-container">
+        <padding>
+            <Insets top="20" right="24" bottom="24" left="24"/>
+        </padding>
+
+        <Label fx:id="formTitleLabel" text="Add Payment Card" styleClass="form-header"/>
+        <Label text="Store credit, debit, or ATM card details securely." styleClass="form-subtitle"/>
+
+        <VBox spacing="6">
+            <Label text="Card Name *" styleClass="form-label"/>
+            <TextField fx:id="nameField" promptText="e.g. HDFC Debit, Chase Sapphire" styleClass="dark-input"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Cardholder Name" styleClass="form-label"/>
+            <TextField fx:id="cardholderField" promptText="Name as it appears on card" styleClass="dark-input"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Brand / Network" styleClass="form-label"/>
+            <TextField fx:id="brandField" promptText="e.g. Visa, MasterCard, Amex" styleClass="dark-input"/>
+        </VBox>
+
+        <VBox spacing="6">
+            <Label text="Card Number" styleClass="form-label"/>
+            <TextField fx:id="numberField" promptText="16-digit card number" styleClass="dark-input"/>
+        </VBox>
+
+        <HBox spacing="16">
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="Expiry Month" styleClass="form-label"/>
+                <ComboBox fx:id="monthCombo" maxWidth="Infinity" styleClass="dark-combo"/>
+            </VBox>
+            <VBox spacing="6" HBox.hgrow="ALWAYS">
+                <Label text="Expiry Year" styleClass="form-label"/>
+                <ComboBox fx:id="yearCombo" maxWidth="Infinity" styleClass="dark-combo"/>
+            </VBox>
+            <VBox spacing="6" prefWidth="100">
+                <Label text="CVV / CVC" styleClass="form-label"/>
+                <TextField fx:id="cvvField" promptText="3 or 4 digits" styleClass="dark-input"/>
+            </VBox>
+        </HBox>
+
+        <VBox spacing="6">
+            <Label text="Notes" styleClass="form-label"/>
+            <TextArea fx:id="notesField" promptText="Billing address, customer care number..." prefRowCount="3" wrapText="true" styleClass="dark-textarea"/>
+        </VBox>
+
+        <CheckBox fx:id="favoriteCheck" text="⭐ Mark as Favorite" styleClass="checkbox-dark"/>
+
+        <HBox alignment="CENTER_RIGHT" spacing="12">
+            <padding><Insets top="10"/></padding>
+            <Button fx:id="cancelButton" text="Cancel" onAction="#handleCancel" styleClass="btn-secondary"/>
+            <Button fx:id="saveButton" text="Save Card" onAction="#handleSave" styleClass="btn-primary"/>
+        </HBox>
+    </VBox>
+</ScrollPane>

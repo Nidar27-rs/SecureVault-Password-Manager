@@ -808,14 +808,31 @@ public class DashboardController {
     @FXML
     private void generateSecurityPassword() {
         int len = secGenLengthSlider != null ? (int) secGenLengthSlider.getValue() : 16;
-        boolean u = secGenUpper == null || secGenUpper.isSelected();
-        boolean l = secGenLower == null || secGenLower.isSelected();
-        boolean d = secGenDigits == null || secGenDigits.isSelected();
-        boolean s = secGenSymbols == null || secGenSymbols.isSelected();
+        boolean u = secGenUpper != null && secGenUpper.isSelected();
+        boolean l = secGenLower != null && secGenLower.isSelected();
+        boolean d = secGenDigits != null && secGenDigits.isSelected();
+        boolean s = secGenSymbols != null && secGenSymbols.isSelected();
 
-        String pwd = EncryptionService.generatePassword(len, u, l, d, s);
-        if (secGenResultField != null) {
-            secGenResultField.setText(pwd);
+        if (!u && !l && !d && !s) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Generator Validation");
+            alert.setHeaderText(null);
+            alert.setContentText("Please select at least one character category (Uppercase, Lowercase, Numbers, or Symbols) to generate a password.");
+            alert.showAndWait();
+            return;
+        }
+
+        try {
+            String pwd = EncryptionService.generatePassword(len, u, l, d, s);
+            if (secGenResultField != null) {
+                secGenResultField.setText(pwd);
+            }
+        } catch (IllegalArgumentException e) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Generator Validation");
+            alert.setHeaderText(null);
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
         }
     }
 

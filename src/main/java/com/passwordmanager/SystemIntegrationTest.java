@@ -105,13 +105,35 @@ public class SystemIntegrationTest {
         boolean hasUpper = pwd.chars().anyMatch(Character::isUpperCase);
         boolean hasLower = pwd.chars().anyMatch(Character::isLowerCase);
         boolean hasDigit = pwd.chars().anyMatch(Character::isDigit);
-        assertTrue("Generated password has upper, lower, digits", hasUpper && hasLower && hasDigit);
+        boolean hasSymbol = pwd.chars().anyMatch(ch -> "!@#$%^&*()-_=+[]{}|;:,.<>?".indexOf(ch) >= 0);
+        assertTrue("Every selected category appears in generated password", hasUpper && hasLower && hasDigit && hasSymbol);
 
+        // Test generator rejection when no categories selected
+        boolean threwExceptionOnNoCategories = false;
+        try {
+            EncryptionService.generatePassword(16, false, false, false, false);
+        } catch (IllegalArgumentException e) {
+            threwExceptionOnNoCategories = true;
+        }
+        assertTrue("Throws IllegalArgumentException when no categories selected", threwExceptionOnNoCategories);
+
+        // Strength evaluation tests
         EncryptionService.PasswordStrengthInfo strongInfo = EncryptionService.evaluatePasswordStrength(pwd);
         assertTrue("Generated password has Strong/Very Strong rating", strongInfo.getScore() >= 70);
 
-        EncryptionService.PasswordStrengthInfo weakInfo = EncryptionService.evaluatePasswordStrength("12345");
-        assertEquals("Short simple password rating is Weak", "Weak", weakInfo.getLabel());
+        EncryptionService.PasswordStrengthInfo veryWeakInfo = EncryptionService.evaluatePasswordStrength("12345");
+        assertEquals("Short simple password rating is Very Weak", "Very Weak", veryWeakInfo.getLabel());
+        assertTrue("Suggestions provided for weak password", veryWeakInfo.getSuggestion() != null && !veryWeakInfo.getSuggestion().isEmpty());
+
+        // Length alone rule verification
+        EncryptionService.PasswordStrengthInfo repeatedLong = EncryptionService.evaluatePasswordStrength("aaaaaaaaaaaaaaaa");
+        assertEquals("16 identical characters is Very Weak (not secure by length alone)", "Very Weak", repeatedLong.getLabel());
+
+        EncryptionService.PasswordStrengthInfo sequentialLong = EncryptionService.evaluatePasswordStrength("1234567890123456");
+        assertEquals("16 sequential digits is Very Weak (not secure by length alone)", "Very Weak", sequentialLong.getLabel());
+
+        EncryptionService.PasswordStrengthInfo dictionaryWeak = EncryptionService.evaluatePasswordStrength("password");
+        assertEquals("Common word 'password' is Very Weak", "Very Weak", dictionaryWeak.getLabel());
     }
 
     private static void testUserAuthenticationAndLegacyMigration() throws Exception {

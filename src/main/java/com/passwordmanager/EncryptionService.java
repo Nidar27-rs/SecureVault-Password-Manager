@@ -9,11 +9,7 @@ import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Base64;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 public class EncryptionService {
     private static final int SALT_LENGTH = 16;
@@ -27,6 +23,12 @@ public class EncryptionService {
             Arrays.copyOf(DEFAULT_MASTER_SECRET.getBytes(StandardCharsets.UTF_8), 16), "AES");
 
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
+    private static final String[] COMMON_PASSWORDS = {
+            "password", "123456", "12345678", "123456789", "qwerty", "admin", "welcome",
+            "letmein", "iloveyou", "monkey", "dragon", "master", "sunshine", "princess",
+            "football", "login", "secret", "pass123", "abc123", "default", "changeme", "guest"
+    };
 
     public static byte[] generateSalt() {
         byte[] salt = new byte[SALT_LENGTH];
@@ -157,13 +159,16 @@ public class EncryptionService {
 
     /**
      * Cryptographically secure password generation using java.security.SecureRandom.
+     * Enforces length between 6 and 32 characters.
+     * Ensures every selected character category appears at least once in the generated password.
+     * Throws IllegalArgumentException if no categories are selected.
      */
     public static String generatePassword(int length, boolean upper, boolean lower, boolean digits, boolean symbols) {
-        if (length < 4) length = 4;
         if (!upper && !lower && !digits && !symbols) {
-            lower = true;
-            digits = true;
+            throw new IllegalArgumentException("At least one character category must be selected.");
         }
+        if (length < 6) length = 6;
+        if (length > 32) length = 32;
 
         String upperChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         String lowerChars = "abcdefghijklmnopqrstuvwxyz";
@@ -208,59 +213,189 @@ public class EncryptionService {
 
     /**
      * Calculates password strength score (0-100) and human-readable feedback.
+     * Evaluates length, character category variety, repetitions, predictable patterns,
+     * and common dictionary words. Length alone is never sufficient to describe a password as secure.
      */
     public static PasswordStrengthInfo evaluatePasswordStrength(String password) {
         if (password == null || password.isEmpty()) {
-            return new PasswordStrengthInfo(0, "Empty", "#94a3b8");
+            return new PasswordStrengthInfo(0, "Empty", "#64748b", "Enter a password to evaluate strength.");
         }
 
-        int score = 0;
         int len = password.length();
+        int score = 0;
+        List<String> suggestions = new ArrayList<>();
 
-        // Length contribution
-        if (len >= 8) score += 20;
-        if (len >= 12) score += 20;
-        if (len >= 16) score += 15;
+        // 1. Length baseline
+        if (len < 6) {
+            score += 5;
+        } else if (len < 8) {
+            score += 15;
+        } else if (len < 10) {
+            score += 25;
+        } else if (len < 12) {
+            score += 35;
+        } else if (len < 16) {
+            score += 45;
+        } else if (len < 20) {
+            score += 55;
+        } else {
+            score += 65;
+        }
 
-        // Character diversity contribution
+        // 2. Character category diversity
         boolean hasUpper = password.chars().anyMatch(Character::isUpperCase);
         boolean hasLower = password.chars().anyMatch(Character::isLowerCase);
         boolean hasDigit = password.chars().anyMatch(Character::isDigit);
         boolean hasSymbol = password.chars().anyMatch(ch -> "!@#$%^&*()-_=+[]{}|;:,.<>?/~`'\"\\".indexOf(ch) >= 0);
 
         int categories = (hasUpper ? 1 : 0) + (hasLower ? 1 : 0) + (hasDigit ? 1 : 0) + (hasSymbol ? 1 : 0);
-        score += categories * 10;
 
-        if (len >= 12 && categories >= 3) {
+        if (categories == 2) {
+            score += 10;
+        } else if (categories == 3) {
+            score += 20;
+        } else if (categories >= 4) {
+            score += 30;
+        }
+
+        // 3. Unique character variety & repetition penalties
+        long uniqueChars = password.chars().distinct().count();
+        double uniqueRatio = (double) uniqueChars / len;
+        if (uniqueRatio < 0.4) {
+            score -= 25;
+            suggestions.add("Avoid repeating the same characters.");
+        } else if (uniqueRatio < 0.6) {
+            score -= 10;
+        } else if (uniqueRatio >= 0.8 && len >= 10) {
             score += 5;
         }
 
-        score = Math.min(100, Math.max(10, score));
-
-        if (score < 40) {
-            return new PasswordStrengthInfo(score, "Weak", "#ef4444");
-        } else if (score < 70) {
-            return new PasswordStrengthInfo(score, "Medium", "#f59e0b");
-        } else if (score < 85) {
-            return new PasswordStrengthInfo(score, "Strong", "#3b82f6");
-        } else {
-            return new PasswordStrengthInfo(score, "Very Strong", "#10b981");
+        // 4. Consecutive repeated characters (3+ identical characters in a row)
+        int repeatCount = 0;
+        for (int i = 0; i < len - 2; i++) {
+            if (password.charAt(i) == password.charAt(i + 1) && password.charAt(i) == password.charAt(i + 2)) {
+                repeatCount++;
+            }
         }
+        if (repeatCount > 0) {
+            score -= (repeatCount * 12);
+            if (!suggestions.contains("Avoid repeating identical characters.")) {
+                suggestions.add("Avoid repeating identical characters.");
+            }
+        }
+
+        // 5. Sequential character patterns (e.g. 'abc', '123', '321')
+        boolean hasSequential = false;
+        String lowerPwd = password.toLowerCase();
+        for (int i = 0; i < lowerPwd.length() - 2; i++) {
+            char c1 = lowerPwd.charAt(i);
+            char c2 = lowerPwd.charAt(i + 1);
+            char c3 = lowerPwd.charAt(i + 2);
+            if ((c2 == c1 + 1 && c3 == c2 + 1) || (c2 == c1 - 1 && c3 == c2 - 1)) {
+                hasSequential = true;
+                break;
+            }
+        }
+        if (hasSequential) {
+            score -= 15;
+            suggestions.add("Avoid sequential patterns (e.g. '123' or 'abc').");
+        }
+
+        // 6. Common passwords and predictable dictionary words
+        boolean hasCommon = false;
+        for (String pattern : COMMON_PASSWORDS) {
+            if (lowerPwd.contains(pattern)) {
+                hasCommon = true;
+                score -= 30;
+                suggestions.add("Avoid common words like '" + pattern + "'.");
+                break;
+            }
+        }
+
+        // Critical Security Guardrails:
+        // A. Single character category CANNOT be Medium, Strong, or Very Strong regardless of length!
+        if (categories == 1) {
+            score = Math.min(score, 25);
+        } else if (categories == 2) {
+            score = Math.min(score, 50);
+        }
+
+        // B. Common dictionary words are capped
+        if (hasCommon) {
+            score = Math.min(score, 45);
+        }
+
+        // C. Very short passwords (< 8) are capped
+        if (len < 8) {
+            score = Math.min(score, 40);
+        }
+
+        // Clamping score between 5 and 100
+        score = Math.max(5, Math.min(100, score));
+
+        // Add constructive improvement suggestions if not yet Strong
+        if (score < 70) {
+            if (len < 12) suggestions.add("Increase length to at least 12 characters.");
+            if (!hasUpper) suggestions.add("Add uppercase letters (A-Z).");
+            if (!hasLower) suggestions.add("Add lowercase letters (a-z).");
+            if (!hasDigit) suggestions.add("Add numbers (0-9).");
+            if (!hasSymbol) suggestions.add("Add special symbols (!@#$).");
+        }
+
+        String primarySuggestion = suggestions.isEmpty()
+                ? "✓ Excellent password! High cryptographic entropy."
+                : suggestions.get(0);
+
+        String label;
+        String color;
+
+        if (score < 25) {
+            label = "Very Weak";
+            color = "#ef4444";
+        } else if (score < 50) {
+            label = "Weak";
+            color = "#f87171";
+        } else if (score < 70) {
+            label = "Medium";
+            color = "#f59e0b";
+        } else if (score < 85) {
+            label = "Strong";
+            color = "#3b82f6";
+        } else {
+            label = "Very Strong";
+            color = "#10b981";
+        }
+
+        return new PasswordStrengthInfo(score, label, color, primarySuggestion, suggestions);
     }
 
     public static class PasswordStrengthInfo {
         private final int score;
         private final String label;
         private final String color;
+        private final String suggestion;
+        private final List<String> allSuggestions;
 
         public PasswordStrengthInfo(int score, String label, String color) {
+            this(score, label, color, "", Collections.emptyList());
+        }
+
+        public PasswordStrengthInfo(int score, String label, String color, String suggestion) {
+            this(score, label, color, suggestion, Collections.singletonList(suggestion));
+        }
+
+        public PasswordStrengthInfo(int score, String label, String color, String suggestion, List<String> allSuggestions) {
             this.score = score;
             this.label = label;
             this.color = color;
+            this.suggestion = suggestion != null ? suggestion : "";
+            this.allSuggestions = allSuggestions != null ? allSuggestions : Collections.emptyList();
         }
 
         public int getScore() { return score; }
         public String getLabel() { return label; }
         public String getColor() { return color; }
+        public String getSuggestion() { return suggestion; }
+        public List<String> getAllSuggestions() { return allSuggestions; }
     }
 }

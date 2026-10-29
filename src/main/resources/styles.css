@@ -472,6 +472,13 @@
     -fx-font-weight: bold;
 }
 
+.strength-suggestion {
+    -fx-font-size: 11px;
+    -fx-text-fill: #94a3b8;
+    -fx-font-style: italic;
+    -fx-padding: 2 0 0 0;
+}
+
 .badge-blue {
     -fx-background-color: #1e40af;
     -fx-text-fill: #93c5fd;

@@ -45,10 +45,13 @@
             </HBox>
 
             <!-- Live Strength Indicator -->
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <ProgressBar fx:id="strengthBar" progress="0.0" prefWidth="180" styleClass="strength-bar"/>
-                <Label fx:id="strengthLabel" text="Empty" styleClass="strength-text"/>
-            </HBox>
+            <VBox spacing="4">
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <ProgressBar fx:id="strengthBar" progress="0.0" prefWidth="180" styleClass="strength-bar"/>
+                    <Label fx:id="strengthLabel" text="Empty" styleClass="strength-text"/>
+                </HBox>
+                <Label fx:id="suggestionLabel" text="" styleClass="strength-suggestion" wrapText="true" visible="false" managed="false"/>
+            </VBox>
         </VBox>
 
         <!-- Generator Section (Expandable) -->

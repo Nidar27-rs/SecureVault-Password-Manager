@@ -31,6 +31,7 @@ public class AddLoginController {
     @FXML private CheckBox symbolsCheck;
     @FXML private ProgressBar strengthBar;
     @FXML private Label strengthLabel;
+    @FXML private Label suggestionLabel;
 
     @FXML private Button saveButton;
     @FXML private Button cancelButton;
@@ -62,6 +63,8 @@ public class AddLoginController {
     @FXML
     public void initialize() {
         if (lengthSlider != null && lengthLabel != null) {
+            lengthSlider.setMin(6);
+            lengthSlider.setMax(32);
             lengthSlider.setValue(16);
             lengthLabel.setText("16");
             lengthSlider.valueProperty().addListener((obs, oldVal, newVal) -> {
@@ -91,10 +94,29 @@ public class AddLoginController {
 
     private void updatePasswordStrength(String pwd) {
         if (strengthBar != null && strengthLabel != null) {
+            if (pwd == null || pwd.trim().isEmpty()) {
+                strengthBar.setProgress(0.0);
+                strengthLabel.setText("Empty");
+                strengthLabel.setStyle("-fx-text-fill: #64748b; -fx-font-weight: bold;");
+                if (suggestionLabel != null) {
+                    suggestionLabel.setText("");
+                    suggestionLabel.setVisible(false);
+                    suggestionLabel.setManaged(false);
+                }
+                return;
+            }
+
             EncryptionService.PasswordStrengthInfo info = EncryptionService.evaluatePasswordStrength(pwd);
             strengthBar.setProgress(info.getScore() / 100.0);
             strengthLabel.setText(info.getLabel() + " (" + info.getScore() + "%)");
             strengthLabel.setStyle("-fx-text-fill: " + info.getColor() + "; -fx-font-weight: bold;");
+
+            if (suggestionLabel != null) {
+                suggestionLabel.setText(info.getSuggestion());
+                suggestionLabel.setStyle("-fx-text-fill: " + (info.getScore() >= 70 ? "#10b981" : "#94a3b8") + "; -fx-font-size: 11px;");
+                suggestionLabel.setVisible(true);
+                suggestionLabel.setManaged(true);
+            }
         }
     }
 
@@ -130,15 +152,32 @@ public class AddLoginController {
     @FXML
     private void generatePassword(ActionEvent event) {
         int length = lengthSlider != null ? (int) lengthSlider.getValue() : 16;
-        boolean upper = upperCheck == null || upperCheck.isSelected();
-        boolean lower = lowerCheck == null || lowerCheck.isSelected();
-        boolean numbers = numbersCheck == null || numbersCheck.isSelected();
-        boolean symbols = symbolsCheck == null || symbolsCheck.isSelected();
+        boolean upper = upperCheck != null && upperCheck.isSelected();
+        boolean lower = lowerCheck != null && lowerCheck.isSelected();
+        boolean numbers = numbersCheck != null && numbersCheck.isSelected();
+        boolean symbols = symbolsCheck != null && symbolsCheck.isSelected();
 
-        String generated = EncryptionService.generatePassword(length, upper, lower, numbers, symbols);
-        if (passwordField != null) passwordField.setText(generated);
-        if (plainPasswordField != null) plainPasswordField.setText(generated);
-        updatePasswordStrength(generated);
+        if (!upper && !lower && !numbers && !symbols) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Generator Validation");
+            alert.setHeaderText(null);
+            alert.setContentText("Please select at least one character category (Uppercase, Lowercase, Numbers, or Symbols) to generate a password.");
+            alert.showAndWait();
+            return;
+        }
+
+        try {
+            String generated = EncryptionService.generatePassword(length, upper, lower, numbers, symbols);
+            if (passwordField != null) passwordField.setText(generated);
+            if (plainPasswordField != null) plainPasswordField.setText(generated);
+            updatePasswordStrength(generated);
+        } catch (IllegalArgumentException e) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Generator Validation");
+            alert.setHeaderText(null);
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+        }
     }
 
     @FXML

@@ -16,9 +16,12 @@ import java.sql.SQLException;
 public class LoginController {
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
+    @FXML private TextField plainPasswordField;
+    @FXML private Button togglePasswordBtn;
     @FXML private Button loginButton;
 
     private Stage stage;
+    private boolean isPasswordVisible = false;
 
     public void setStage(Stage stage) {
         this.stage = stage;
@@ -31,11 +34,56 @@ public class LoginController {
 
         if (passwordField != null) {
             passwordField.setOnAction(event -> handleLogin());
+            passwordField.textProperty().addListener((obs, oldVal, newVal) -> {
+                if (!isPasswordVisible && plainPasswordField != null) {
+                    plainPasswordField.setText(newVal);
+                }
+            });
+        }
+        if (plainPasswordField != null) {
+            plainPasswordField.setOnAction(event -> handleLogin());
+            plainPasswordField.textProperty().addListener((obs, oldVal, newVal) -> {
+                if (isPasswordVisible && passwordField != null) {
+                    passwordField.setText(newVal);
+                }
+            });
         }
         if (usernameField != null) {
             usernameField.setOnAction(event -> {
-                if (passwordField != null) passwordField.requestFocus();
+                if (isPasswordVisible && plainPasswordField != null) {
+                    plainPasswordField.requestFocus();
+                } else if (passwordField != null) {
+                    passwordField.requestFocus();
+                }
             });
+        }
+    }
+
+    @FXML
+    private void togglePasswordVisibility() {
+        isPasswordVisible = !isPasswordVisible;
+        if (isPasswordVisible) {
+            if (plainPasswordField != null && passwordField != null) {
+                plainPasswordField.setText(passwordField.getText());
+                plainPasswordField.setVisible(true);
+                plainPasswordField.setManaged(true);
+                passwordField.setVisible(false);
+                passwordField.setManaged(false);
+                plainPasswordField.requestFocus();
+                plainPasswordField.positionCaret(plainPasswordField.getText().length());
+            }
+            if (togglePasswordBtn != null) togglePasswordBtn.setText("🙈");
+        } else {
+            if (passwordField != null && plainPasswordField != null) {
+                passwordField.setText(plainPasswordField.getText());
+                passwordField.setVisible(true);
+                passwordField.setManaged(true);
+                plainPasswordField.setVisible(false);
+                plainPasswordField.setManaged(false);
+                passwordField.requestFocus();
+                passwordField.positionCaret(passwordField.getText().length());
+            }
+            if (togglePasswordBtn != null) togglePasswordBtn.setText("👁");
         }
     }
 
@@ -90,7 +138,9 @@ public class LoginController {
     @FXML
     private void handleLogin() {
         String username = usernameField.getText() != null ? usernameField.getText().trim() : "";
-        String password = passwordField.getText() != null ? passwordField.getText().trim() : "";
+        String password = isPasswordVisible
+                ? (plainPasswordField != null && plainPasswordField.getText() != null ? plainPasswordField.getText().trim() : "")
+                : (passwordField != null && passwordField.getText() != null ? passwordField.getText().trim() : "");
 
         if (username.isEmpty() || password.isEmpty()) {
             showAlert(Alert.AlertType.WARNING, "Validation Error", "Please enter both username and password.");
@@ -113,6 +163,43 @@ public class LoginController {
                         if (matches) {
                             // Automatically migrate legacy plaintext password to BCrypt hash
                             VaultService.upgradeUserPasswordIfLegacy(userId, password);
+
+                            // Check if Two-Factor Authentication (2FA) is enabled for this user
+                            if (TwoFactorService.is2FAEnabled(userId)) {
+                                FXMLLoader verifyLoader = new FXMLLoader(getClass().getResource("/two_factor_verify.fxml"));
+                                Parent verifyRoot = verifyLoader.load();
+                                Stage verifyStage = new Stage();
+                                verifyStage.initModality(Modality.APPLICATION_MODAL);
+                                verifyStage.initOwner(stage);
+                                verifyStage.setTitle("SecureVault - 2FA Challenge");
+                                verifyStage.setScene(new Scene(verifyRoot, 420, 460));
+                                verifyStage.setResizable(false);
+
+                                TwoFactorVerifyController verifyController = verifyLoader.getController();
+                                final boolean[] isVerified = new boolean[]{false};
+
+                                verifyController.init(userId, actualUsername, verifyStage, () -> {
+                                    isVerified[0] = true;
+                                }, () -> {
+                                    isVerified[0] = false;
+                                });
+
+                                verifyStage.showAndWait();
+
+                                if (!isVerified[0]) {
+                                    // 2FA verification canceled or failed - do not permit vault access
+                                    if (passwordField != null) passwordField.clear();
+                                    if (plainPasswordField != null) plainPasswordField.clear();
+                                    return;
+                                }
+
+                                if (verifyController.isUsedRecoveryCode()) {
+                                    int remaining = TwoFactorService.getRemainingRecoveryCodesCount(userId);
+                                    showAlert(Alert.AlertType.INFORMATION, "Recovery Code Used",
+                                            "You successfully logged in using a single-use recovery code.\n"
+                                                    + "That code has been invalidated. You have " + remaining + " recovery code(s) remaining.");
+                                }
+                            }
 
                             // Load dashboard
                             FXMLLoader loader = new FXMLLoader(getClass().getResource("/dashboard.fxml"));

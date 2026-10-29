@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.passwordmanager.TwoFactorSetupController"
+      stylesheets="@styles.css"
+      styleClass="auth-window"
+      spacing="16"
+      prefWidth="520"
+      prefHeight="680">
+
+    <padding>
+        <Insets top="24" right="30" bottom="24" left="30"/>
+    </padding>
+
+    <!-- Header -->
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Label text="🔒" style="-fx-font-size: 26px;"/>
+        <VBox spacing="2">
+            <Label text="Set Up Two-Factor Authentication (2FA)" styleClass="form-header"/>
+            <Label text="Protect your vault with time-based one-time passwords (RFC 6238 TOTP)." styleClass="form-subtitle"/>
+        </VBox>
+    </HBox>
+
+    <Separator styleClass="sidebar-separator"/>
+
+    <!-- STEP 1: Scan QR / View Secret -->
+    <VBox fx:id="step1Box" spacing="14" styleClass="card-panel">
+        <Label text="Step 1: Scan QR Code with Authenticator App" styleClass="section-heading"/>
+        <Label text="Open Google Authenticator, Microsoft Authenticator, 2FAS, or Aegis on your phone, tap '+' and scan the code below:" styleClass="form-subtitle" wrapText="true"/>
+
+        <HBox alignment="CENTER">
+            <StackPane styleClass="qr-container">
+                <ImageView fx:id="qrCodeImageView" fitWidth="200" fitHeight="200" preserveRatio="true"/>
+            </StackPane>
+        </HBox>
+
+        <VBox spacing="6">
+            <Label text="Or enter setup key manually in your authenticator app:" styleClass="form-label"/>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <TextField fx:id="secretKeyField" editable="false" HBox.hgrow="ALWAYS" styleClass="dark-input, code-font"/>
+                <Button text="📋 Copy" onAction="#handleCopySecret" styleClass="btn-secondary"/>
+            </HBox>
+        </VBox>
+    </VBox>
+
+    <!-- STEP 2: Verify Authenticator Code -->
+    <VBox fx:id="step2Box" spacing="12" styleClass="card-panel">
+        <Label text="Step 2: Verify Authenticator Code" styleClass="section-heading"/>
+        <Label text="Enter the 6-digit code currently shown in your authenticator app to confirm setup:" styleClass="form-subtitle"/>
+
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <TextField fx:id="verificationCodeField" promptText="Enter 6-digit code (e.g. 123456)" prefWidth="260" styleClass="dark-input, code-font"/>
+            <Button fx:id="verifyButton" text="Verify Code" onAction="#handleVerifyCode" styleClass="btn-accent"/>
+        </HBox>
+        <Label fx:id="setupErrorLabel" text="" styleClass="error-text" visible="false" managed="false"/>
+    </VBox>
+
+    <!-- STEP 3: Save Recovery Codes (Revealed after code verifies) -->
+    <VBox fx:id="step3Box" spacing="12" styleClass="card-panel" visible="false" managed="false">
+        <HBox alignment="CENTER_LEFT" spacing="8">
+            <Label text="✓ Code Verified!" styleClass="stat-green" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+            <Pane HBox.hgrow="ALWAYS"/>
+            <Button text="📋 Copy All Codes" onAction="#handleCopyAllRecoveryCodes" styleClass="btn-secondary-sm"/>
+        </HBox>
+
+        <Label text="Save Your Recovery Codes" styleClass="section-heading"/>
+        <Label text="Keep these single-use recovery codes in a safe place. If you lose your authenticator device, they are the ONLY way to regain access to your vault." styleClass="form-subtitle" wrapText="true"/>
+
+        <GridPane fx:id="recoveryCodesGrid" hgap="12" vgap="8" alignment="CENTER">
+            <!-- Codes dynamically inserted by controller -->
+        </GridPane>
+
+        <CheckBox fx:id="savedCodesCheckbox" text="I have securely saved these recovery codes" styleClass="checkbox-dark"/>
+    </VBox>
+
+    <Pane VBox.vgrow="ALWAYS"/>
+
+    <!-- Bottom Actions -->
+    <HBox spacing="12" alignment="CENTER_RIGHT">
+        <Button fx:id="cancelButton" text="Cancel" onAction="#handleCancel" styleClass="btn-secondary"/>
+        <Button fx:id="finishButton" text="Activate 2FA" onAction="#handleFinishActivation" styleClass="btn-primary" disable="true"/>
+    </HBox>
+
+</VBox>

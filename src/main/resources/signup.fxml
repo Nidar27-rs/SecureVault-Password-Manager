@@ -34,7 +34,13 @@
 
         <VBox spacing="6">
             <Label text="Master Password *" styleClass="form-label"/>
-            <PasswordField fx:id="passwordField" promptText="Create a strong master password" styleClass="dark-input"/>
+            <HBox spacing="6" alignment="CENTER_LEFT">
+                <StackPane HBox.hgrow="ALWAYS">
+                    <PasswordField fx:id="passwordField" promptText="Create a strong master password" styleClass="dark-input"/>
+                    <TextField fx:id="plainPasswordField" promptText="Create a strong master password" styleClass="dark-input" visible="false" managed="false"/>
+                </StackPane>
+                <Button fx:id="togglePasswordBtn" text="👁" onAction="#togglePasswordVisibility" styleClass="btn-icon" focusTraversable="false"/>
+            </HBox>
             <Label text="Your master password encrypts your entire vault with AES-256." styleClass="field-hint"/>
         </VBox>
 

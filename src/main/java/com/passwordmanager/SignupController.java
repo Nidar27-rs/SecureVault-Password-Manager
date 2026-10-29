@@ -8,19 +8,75 @@ import java.sql.*;
 public class SignupController {
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
+    @FXML private TextField plainPasswordField;
+    @FXML private Button togglePasswordBtn;
     @FXML private Button signupButton;
+
+    private boolean isPasswordVisible = false;
 
     @FXML
     public void initialize() {
         if (passwordField != null) {
             passwordField.setOnAction(event -> handleSignup());
+            passwordField.textProperty().addListener((obs, oldVal, newVal) -> {
+                if (!isPasswordVisible && plainPasswordField != null) {
+                    plainPasswordField.setText(newVal);
+                }
+            });
+        }
+        if (plainPasswordField != null) {
+            plainPasswordField.setOnAction(event -> handleSignup());
+            plainPasswordField.textProperty().addListener((obs, oldVal, newVal) -> {
+                if (isPasswordVisible && passwordField != null) {
+                    passwordField.setText(newVal);
+                }
+            });
+        }
+        if (usernameField != null) {
+            usernameField.setOnAction(event -> {
+                if (isPasswordVisible && plainPasswordField != null) {
+                    plainPasswordField.requestFocus();
+                } else if (passwordField != null) {
+                    passwordField.requestFocus();
+                }
+            });
+        }
+    }
+
+    @FXML
+    private void togglePasswordVisibility() {
+        isPasswordVisible = !isPasswordVisible;
+        if (isPasswordVisible) {
+            if (plainPasswordField != null && passwordField != null) {
+                plainPasswordField.setText(passwordField.getText());
+                plainPasswordField.setVisible(true);
+                plainPasswordField.setManaged(true);
+                passwordField.setVisible(false);
+                passwordField.setManaged(false);
+                plainPasswordField.requestFocus();
+                plainPasswordField.positionCaret(plainPasswordField.getText().length());
+            }
+            if (togglePasswordBtn != null) togglePasswordBtn.setText("🙈");
+        } else {
+            if (passwordField != null && plainPasswordField != null) {
+                passwordField.setText(plainPasswordField.getText());
+                passwordField.setVisible(true);
+                passwordField.setManaged(true);
+                plainPasswordField.setVisible(false);
+                plainPasswordField.setManaged(false);
+                passwordField.requestFocus();
+                passwordField.positionCaret(passwordField.getText().length());
+            }
+            if (togglePasswordBtn != null) togglePasswordBtn.setText("👁");
         }
     }
 
     @FXML
     private void handleSignup() {
         String username = usernameField.getText() != null ? usernameField.getText().trim() : "";
-        String password = passwordField.getText() != null ? passwordField.getText().trim() : "";
+        String password = isPasswordVisible
+                ? (plainPasswordField != null && plainPasswordField.getText() != null ? plainPasswordField.getText().trim() : "")
+                : (passwordField != null && passwordField.getText() != null ? passwordField.getText().trim() : "");
 
         if (username.isEmpty() || password.isEmpty()) {
             showAlert(Alert.AlertType.WARNING, "Validation Error", "Please enter both a username and a password.");

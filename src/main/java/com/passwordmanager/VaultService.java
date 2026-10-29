@@ -503,6 +503,112 @@ public class VaultService {
         return new SecurityReport(items.size(), logins.size(), favoritesCount, weakCount, reusedCount, strongCount, healthScore, logins);
     }
 
+    public static PasswordHealthReport getPasswordHealthReport(int userId) {
+        List<VaultItem> items = getItemsForUser(userId);
+        List<LoginItem> logins = new ArrayList<>();
+        for (VaultItem item : items) {
+            if (item instanceof LoginItem li) {
+                logins.add(li);
+            }
+        }
+
+        if (logins.isEmpty()) {
+            return new PasswordHealthReport(
+                    0, 0, 0, 0, 0, 100,
+                    "No login accounts stored yet. Add accounts to evaluate password health.",
+                    Collections.emptyList()
+            );
+        }
+
+        // In-memory grouping for reused password detection (never persisted or logged)
+        Map<String, List<LoginItem>> passwordGroups = new HashMap<>();
+        for (LoginItem login : logins) {
+            String pwd = login.getPassword() != null ? login.getPassword() : "";
+            passwordGroups.computeIfAbsent(pwd, k -> new ArrayList<>()).add(login);
+        }
+
+        int weakCount = 0;
+        int reusedAccountsCount = 0;
+        int needsAttentionCount = 0;
+        int strongCount = 0;
+        List<PasswordHealthReport.HealthItem> healthItems = new ArrayList<>();
+
+        for (LoginItem login : logins) {
+            String pwd = login.getPassword() != null ? login.getPassword() : "";
+            EncryptionService.PasswordStrengthInfo strength = EncryptionService.evaluatePasswordStrength(pwd);
+
+            boolean isWeak = strength.getScore() < 50; // Very Weak or Weak
+            if (isWeak) weakCount++;
+
+            List<LoginItem> sharedAccounts = passwordGroups.get(pwd);
+            boolean isReused = !pwd.isEmpty() && sharedAccounts != null && sharedAccounts.size() > 1;
+            if (isReused) reusedAccountsCount++;
+
+            if (strength.getScore() >= 70) strongCount++;
+
+            boolean needsAttention = isWeak || isReused;
+            if (needsAttention) needsAttentionCount++;
+
+            // Build reuse summary without exposing the plaintext password
+            String reuseDetails = "";
+            if (isReused) {
+                List<String> names = new ArrayList<>();
+                for (LoginItem other : sharedAccounts) {
+                    if (other.getId() != login.getId()) {
+                        names.add(other.getName() != null ? other.getName() : "Untitled");
+                    }
+                }
+                reuseDetails = "Shared with " + names.size() + " other account(s): " + String.join(", ", names);
+            }
+
+            // Determine primary reason/suggestion
+            String reason;
+            if (isWeak && isReused) {
+                reason = "Weak password and reused across " + sharedAccounts.size() + " accounts. " + strength.getSuggestion();
+            } else if (isWeak) {
+                reason = strength.getSuggestion();
+            } else if (isReused) {
+                reason = "Identical password used across " + sharedAccounts.size() + " accounts (" + reuseDetails + "). Change to a unique password.";
+            } else {
+                reason = strength.getSuggestion();
+            }
+
+            healthItems.add(new PasswordHealthReport.HealthItem(
+                    login,
+                    login.getName() != null ? login.getName() : "Untitled",
+                    login.getUsername() != null ? login.getUsername() : "—",
+                    strength.getLabel(),
+                    strength.getScore(),
+                    isWeak,
+                    isReused,
+                    sharedAccounts != null ? sharedAccounts.size() : 1,
+                    reuseDetails,
+                    needsAttention,
+                    reason
+            ));
+        }
+
+        // Transparent calculation formula:
+        // Base 100% minus deductions per login account:
+        // - 40 points per weak account (pro-rated across totalLogins)
+        // - 35 points per reused account (pro-rated across totalLogins)
+        double deduction = ((weakCount * 40.0) + (reusedAccountsCount * 35.0)) / logins.size();
+        int healthScore = (int) Math.max(0, Math.min(100, Math.round(100.0 - deduction)));
+
+        String explanation = String.format(
+                "Health Score is %d%% based on %d total accounts: %d weak (-40 pts each), %d reused (-35 pts each), and %d strong.",
+                healthScore, logins.size(), weakCount, reusedAccountsCount, strongCount
+        );
+
+        // Clear temporary sensitive map
+        passwordGroups.clear();
+
+        return new PasswordHealthReport(
+                logins.size(), weakCount, reusedAccountsCount, needsAttentionCount,
+                strongCount, healthScore, explanation, healthItems
+        );
+    }
+
     public static class SecurityReport {
         private final int totalItems;
         private final int loginCount;

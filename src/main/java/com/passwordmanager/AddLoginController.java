@@ -183,16 +183,11 @@ public class AddLoginController {
     @FXML
     private void copyPassword() {
         String pwd = isPasswordVisible ? plainPasswordField.getText() : passwordField.getText();
+        javafx.stage.Window window = passwordField != null && passwordField.getScene() != null ? passwordField.getScene().getWindow() : null;
         if (pwd != null && !pwd.isEmpty()) {
-            ClipboardContent content = new ClipboardContent();
-            content.putString(pwd);
-            Clipboard.getSystemClipboard().setContent(content);
-
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Copied");
-            alert.setHeaderText(null);
-            alert.setContentText("Password copied to clipboard.");
-            alert.showAndWait();
+            SecureClipboardManager.copy("Password", pwd, window);
+        } else {
+            SecureClipboardManager.showToast(window, "Password field is empty", false);
         }
     }
 

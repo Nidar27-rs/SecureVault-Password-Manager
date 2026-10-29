@@ -113,6 +113,27 @@ public class DBConnection {
                     + "FOREIGN KEY (vault_item_id) REFERENCES vault_items(id) ON DELETE CASCADE"
                     + ");");
 
+            // Two-Factor Authentication table (TOTP)
+            stmt.execute("CREATE TABLE IF NOT EXISTS user_2fa ("
+                    + "user_id INTEGER PRIMARY KEY, "
+                    + "totp_secret TEXT NOT NULL, "
+                    + "is_enabled INTEGER DEFAULT 0, "
+                    + "created_at DATETIME DEFAULT CURRENT_TIMESTAMP, "
+                    + "updated_at DATETIME DEFAULT CURRENT_TIMESTAMP, "
+                    + "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"
+                    + ");");
+
+            // Recovery Codes table (salted hashes only, single-use)
+            stmt.execute("CREATE TABLE IF NOT EXISTS user_recovery_codes ("
+                    + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                    + "user_id INTEGER NOT NULL, "
+                    + "code_hash TEXT NOT NULL, "
+                    + "used INTEGER DEFAULT 0, "
+                    + "used_at DATETIME, "
+                    + "created_at DATETIME DEFAULT CURRENT_TIMESTAMP, "
+                    + "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"
+                    + ");");
+
         } catch (SQLException e) {
             System.err.println("Database initialization failed: " + e.getMessage());
         }

@@ -34,7 +34,13 @@
 
         <VBox spacing="6">
             <Label text="Master Password" styleClass="form-label"/>
-            <PasswordField fx:id="passwordField" promptText="Enter your master password" styleClass="dark-input"/>
+            <HBox spacing="6" alignment="CENTER_LEFT">
+                <StackPane HBox.hgrow="ALWAYS">
+                    <PasswordField fx:id="passwordField" promptText="Enter your master password" styleClass="dark-input"/>
+                    <TextField fx:id="plainPasswordField" promptText="Enter your master password" styleClass="dark-input" visible="false" managed="false"/>
+                </StackPane>
+                <Button fx:id="togglePasswordBtn" text="👁" onAction="#togglePasswordVisibility" styleClass="btn-icon" focusTraversable="false"/>
+            </HBox>
         </VBox>
 
         <Button fx:id="loginButton" text="Unlock Vault" onAction="#loginWithPassword"
